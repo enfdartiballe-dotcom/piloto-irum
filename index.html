@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piloto I_RUM — Morgana Lorena Dartiballe</title>
+<style>body{font-family:Georgia,serif;background:#101418;color:#eee;margin:0;padding:24px}main{max-width:860px;margin:auto}h1{font-size:32px}.sub{color:#b9c4ce}section{background:#171d23;border:1px solid #2b3642;border-radius:16px;padding:20px;margin:18px 0}label{display:block;margin:14px 0 6px}select,input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #3a4654;background:#0d1116;color:#eee}button{background:#d8b36a;color:#111;border:0;padding:14px 20px;border-radius:999px;font-weight:700;cursor:pointer;margin-top:18px}#out{font-size:22px;line-height:1.5}.sig{position:fixed;right:16px;bottom:12px;font-style:italic;color:#d8b36a}</style></head>
+<body><main><h1>Piloto I_RUM</h1><p class="sub">A máquina calcula. A pessoa sela. Quatro decisões, nunca tabela binária: aprovar, restringir, bloquear, revisão humana. Processo automático; humano só na divergência.</p>
+<section><label>Porta</label><select id="porta"><option selected>I_RUM-E — epidemiologia / OMS</option><option>I_RUM-C — clima</option><option>I_RUM-B — crédito (sistema monetário brasileiro)</option></select>
+<label>Caso</label><textarea id="caso" rows="3" placeholder="Descreva o ato/caso a auditar"></textarea>
+<label>Risco no foro técnico (0–100)</label><input id="tec" type="number" min="0" max="100" value="40">
+<label>Risco no foro da pessoa (0–100)</label><input id="pes" type="number" min="0" max="100" value="40">
+<label>Veto / condição inegociável violada?</label><select id="veto"><option value="0">Não</option><option value="1">Sim</option></select>
+<label>Condição escrita para restringir</label><input id="cond" placeholder="Ex.: liberar só com segunda assinatura">
+<button onclick="rodar()">Passar pela porta</button></section>
+<section><div id="out">Aguardando caso.</div><pre id="rastro"></pre><button onclick="baixar()">Baixar rastro (JSON)</button></section>
+<p class="sub">Piloto conceitual. Ideia conceitual e autoria: Morgana Lorena Dartiballe. Não substitui órgão oficial, auditoria profissional nem decisão humana na divergência.</p></main>
+<div class="sig">Morgana Lorena Dartiballe</div>
+<script>let rastros=[];function rodar(){let t=+tec.value,p=+pes.value,v=veto.value=='1',media=(t+p)/2,div=Math.abs(t-p),dec,motivo;
+if(v){dec='BLOQUEAR';motivo='Veto violado. Não compensa com score.'}
+else if(div>=25){dec='REVISÃO HUMANA';motivo='Foros divergem. Junta indeterminada: auditor humano assume e sela.'}
+else if(media>=75){dec='BLOQUEAR';motivo='Risco alto nos dois foros.'}
+else if(media>=50){dec=cond.value.trim()?'RESTRINGIR':'REVISÃO HUMANA';motivo=cond.value.trim()?'Passa só sob a condição escrita: '+cond.value:'Restringir sem condição escrita não é restrição. Sobe para humano.'}
+else{dec='APROVAR';motivo='Caso claro nos dois foros. Executa automático, com rastro.'}
+out.textContent=dec+' — '+motivo;let r={quando:new Date().toISOString(),porta:porta.value,caso:caso.value,foro_tecnico:t,foro_pessoa:p,veto:v,decisao:dec,motivo,assinatura:'Morgana Lorena Dartiballe'};rastros.push(r);rastro.textContent=JSON.stringify(r,null,2)}
+function baixar(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rastros,null,2)],{type:'application/json'}));a.download='rastro-irum.json';a.click()}</script></body></html>
