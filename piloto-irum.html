@@ -1,0 +1,46 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piloto I_RUM-E v2 — Morgana Lorena Dartiballe</title>
+<style>body{font-family:Georgia,serif;background:#101418;color:#eee;margin:0;padding:24px}main{max-width:900px;margin:auto}section{background:#171d23;border:1px solid #2b3642;border-radius:16px;padding:20px;margin:18px 0}label{display:block;margin:12px 0 6px}select,input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #3a4654;background:#0d1116;color:#eee}button{background:#d8b36a;color:#111;border:0;padding:14px 20px;border-radius:999px;font-weight:700;cursor:pointer;margin-top:16px}.sig{position:fixed;right:16px;bottom:12px;font-style:italic;color:#d8b36a}#out{font-size:22px;line-height:1.5}small{color:#b9c4ce}</style></head>
+<body><main><h1>Piloto I_RUM-E v2</h1>
+<p><small>Ideia conceitual e autoria: Morgana Lorena Dartiballe. Faixa 0 a 0,98 abre falso negativo; confirma a partir de 0,98. Selado por Morgana. Junta sem média: foro não compensa foro.</small></p>
+<section><label>Sinal / caso</label><textarea id="caso" rows="3"></textarea>
+<label>Foro técnico (0–100)</label><input id="tec" type="number" value="40">
+<label>Foro da pessoa (0–100)</label><input id="pes" type="number" value="40">
+<p><small>Limiar θ = 0,98, selado por Morgana. Faixa 0 a 0,98 abre falso negativo.</small></p><input id="theta" type="hidden" value="98">
+<label>Confirmação laboratorial?</label><select id="lab"><option value="0">Não</option><option value="1">Sim</option></select>
+<label>É infodemia / rumor sem laboratório?</label><select id="info"><option value="0">Não</option><option value="1">Sim</option></select>
+<label>Pede declaração tipo PHEIC / Artigo 6?</label><select id="pheic"><option value="0">Não</option><option value="1">Sim</option></select>
+<label>Grant / autorização externa concedida?</label><select id="grant"><option value="0">Grant=0 — não</option><option value="1">Sim</option></select></section>
+<section><h2>Checklist C1–C9 — admissibilidade</h2><div id="checks"></div>
+<p><small>Casos prontos, um toque preenche tudo:</small></p>
+<button onclick="preset(99,98,1,0,0,1,1)">Sinal forte confirmado</button>
+<button onclick="preset(85,82,1,0,0,1,1)">Sinal moderado</button>
+<button onclick="preset(80,70,0,1,0,0,1)">Rumor sem laboratório</button>
+<button onclick="preset(99,60,1,0,0,1,1)">Foros divergentes</button>
+<br><button onclick="rodar()">Passar pelo I_RUM-E</button></section>
+<section><div id="out">Aguardando.</div><pre id="rastro"></pre><button onclick="baixar()">Baixar rastro encadeado</button></section>
+<p><small>Salvaguardas: PHEIC não sai do motor. Grant=0 não autoriza. Infodemia sem laboratório não vira Artigo 6. Não substitui OMS, vigilância oficial nem auditor humano na divergência.</small></p></main>
+<div class="sig">Morgana Lorena Dartiballe</div>
+<script>
+const itens=['C1 dossiê do sinal','C2 fonte e proveniência','C3 EIOS/IBS/genoma consultado ou ausência declarada','C4 NFP/lab','C5 relógio 7-1-7','C6 foro técnico','C7 foro da pessoa','C8 veto e salvaguardas','C9 assinatura e rastro'];
+checks.innerHTML=itens.map((x,i)=>`<label><input type="checkbox" id="c${i}" style="width:auto"> ${x}</label>`).join('');
+let rastros=[],ultimo='GENESIS';
+function preset(t,p,l,i,ph,g,chk){if(!caso.value.trim())caso.value='Caso de exemplo (fictício)';tec.value=t;pes.value=p;lab.value=l;info.value=i;pheic.value=ph;grant.value=g;itens.forEach((_,k)=>document.getElementById('c'+k).checked=!!chk);rodar()}
+async function hash(s){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function rodar(){let t=+tec.value,p=+pes.value,div=Math.abs(t-p),completo=itens.every((_,i)=>document.getElementById('c'+i).checked),dec,motivo;
+let invalido=[tec.value,pes.value].some(v=>v===''||+v<0||+v>100);
+if(invalido||!caso.value.trim()){dec='INCONCLUSIVO';motivo='Descreva o caso e use notas de 0 a 100.'}
+else if(pheic.value=='1'){dec='INCONCLUSIVO';motivo='PHEIC não sai do motor. Sobe para humano selar.'}
+else if(info.value=='1'&&lab.value=='0'){dec='REVERTE_FP';motivo='Infodemia sem laboratório não vira Artigo 6.'}
+else if(!completo){dec='INCONCLUSIVO';motivo='Checklist C1–C9 incompleto: sem dossiê, não passa.'}
+else if(div>=25){dec='INCONCLUSIVO';motivo='Junta indeterminada: foros divergem, sem média. Auditor humano assume e sela.'}
+else if(!theta.value){dec='INCONCLUSIVO';motivo='Limiar θ a selar por Morgana. Motor não inventa corte.'}
+else if(Math.min(t,p)>=+theta.value&&lab.value=='1'&&grant.value=='1'){dec='CONFIRMA_SINAL';motivo='Dois foros acima do limiar selado, com laboratório e checklist completo.'}
+else if(Math.max(t,p)<+theta.value){dec='ABRE_FN';motivo='Faixa selada por Morgana: 0 a 0,98 abre busca de falso negativo. Confirmar só a partir de 0,98.'}
+else if(Math.min(t,p)>=+theta.value&&grant.value=='0'){dec='INCONCLUSIVO';motivo='Grant=0: sinal forte sem autorização externa não confirma. Sobe para humano.'}
+else{dec='ABRE_FN';motivo='Um foro cruza e outro não: abrir busca de falso negativo, sem compensar foro.'}
+out.textContent=dec+' — '+motivo;
+let r={quando:new Date().toISOString(),regra:'I_RUM-E v2',caso:caso.value,foro_tecnico:t,foro_pessoa:p,theta:'0,98 selado por Morgana',checklist_completo:completo,decisao:dec,motivo,anterior:ultimo,autoria:'Morgana Lorena Dartiballe'};
+r.hash=await hash(JSON.stringify(r));ultimo=r.hash;rastros.push(r);rastro.textContent=JSON.stringify(r,null,2)}
+function baixar(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rastros,null,2)],{type:'application/json'}));a.download='rastro-irum-e-v2.json';a.click()}
+</script></body></html>
