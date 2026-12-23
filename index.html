@@ -37,7 +37,9 @@ else if(div>=25){dec='INCONCLUSIVO';motivo='Junta indeterminada: foros divergem,
 else if(!theta.value){dec='INCONCLUSIVO';motivo='Limiar θ a selar por Morgana. Motor não inventa corte.'}
 else if(Math.min(t,p)>=+theta.value&&lab.value=='1'&&grant.value=='1'){dec='CONFIRMA_SINAL';motivo='Dois foros acima do limiar selado, com laboratório e checklist completo.'}
 else if(Math.max(t,p)<+theta.value){dec='ABRE_FN';motivo='Faixa selada por Morgana: 0 a 0,98 abre busca de falso negativo. Confirmar só a partir de 0,98.'}
+else if(Math.min(t,p)>=+theta.value&&lab.value=='0'){dec='ABRE_FN';motivo='Os dois foros cruzam o limiar, mas falta confirmação laboratorial: sem laboratório não confirma. Abrir busca de falso negativo e aguardar o laboratório.'}
 else if(Math.min(t,p)>=+theta.value&&grant.value=='0'){dec='INCONCLUSIVO';motivo='Grant=0: sinal forte sem autorização externa não confirma. Sobe para humano.'}
+else if(Math.max(t,p)>=+theta.value&&lab.value=='0'){dec='ABRE_FN';motivo='Um foro cruza e outro não, e falta confirmação laboratorial: abrir busca de falso negativo, sem compensar foro.'}
 else{dec='ABRE_FN';motivo='Um foro cruza e outro não: abrir busca de falso negativo, sem compensar foro.'}
 out.textContent=dec+' — '+motivo;
 let r={quando:new Date().toISOString(),regra:'I_RUM-E v2',caso:caso.value,foro_tecnico:t,foro_pessoa:p,theta:'0,98 selado por Morgana',checklist_completo:completo,decisao:dec,motivo,anterior:ultimo,autoria:'Morgana Lorena Dartiballe'};
